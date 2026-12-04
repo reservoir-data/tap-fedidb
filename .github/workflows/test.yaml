@@ -5,124 +5,26 @@ on:
     branches: [main]
   pull_request:
   merge_group:
-  workflow_dispatch:
   schedule:
-  # Run weekly on Monday at 12:00 PM UTC
   - cron: "0 12 * * 1"
-
-permissions:
-  contents: read
+  workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  FORCE_COLOR: "1"
-  # renovate: datasource=pypi depName=uv
-  UV_VERSION: 0.13.6
-  # renovate: datasource=pypi depName=tox
-  TOX_VERSION: 4.67.3
-  # renovate: datasource=pypi depName=tox-uv
-  TOX_UV_VERSION: 1.37.2
+permissions: {}
 
 jobs:
-  files-changed:
-    runs-on: ubuntu-latest
-    name: Detect file changes
-    outputs:
-      runtime: ${{ steps.changes.outputs.runtime }}
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        persist-credentials: false
-    - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-      id: changes
-      with:
-        filters: |
-          runtime:
-            - 'tap_fedidb/**'
-            - 'tests/**'
-            - 'pyproject.toml'
-            - 'uv.lock'
-            - '.github/workflows/test.yaml'
-
-  build-package:
-    name: Build & verify package
-    runs-on: ubuntu-latest
-    needs: files-changed
-    if: >-
-      needs.files-changed.outputs.runtime == 'true'
-      || github.event_name == 'schedule'
-      || github.event_name == 'workflow_dispatch'
-    outputs:
-      supported-python-versions: ${{ steps.baipp.outputs.supported_python_classifiers_json_array }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: hynek/build-and-inspect-python-package@67230f7b8410ae0052b39c1efc89d89fff43ff10 # v3.0.2
-        id: baipp
-
-  test:
-    name: Test
-    runs-on: ubuntu-latest
-    needs: build-package
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        python-version: ${{ fromJson(needs.build-package.outputs.supported-python-versions) }}
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        persist-credentials: false
-    - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
-      with:
-        python-version: ${{ matrix.python-version }}
-        version: ${{ env.UV_VERSION }}
-    - name: Run tests
-      run: >
-        uvx
-        --with tox-uv==${TOX_UV_VERSION}
-        --with tox==${TOX_VERSION}
-        tox -e ${MATRIX_PYTHON_VERSION}
-      env:
-        MATRIX_PYTHON_VERSION: ${{ matrix.python-version }}
-
-  lint:
-    name: Lint
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        persist-credentials: false
-    - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
-      with:
-        version: ${{ env.UV_VERSION }}
-    - run: >
-        uv tool install
-        --managed-python
-        --with tox-uv==${TOX_UV_VERSION}
-        --from tox==${TOX_VERSION}
-        tox
-    - name: Static type checking
-      run: tox -e typing
-    - name: Unused, missing and transitive dependencies
-      run: tox -e dependencies
-
   ci:
-    name: CI required checks
-    if: always()
-    needs:
-    - build-package
-    - test
-    - lint
-    runs-on: ubuntu-latest
-    steps:
-    - name: Decide whether the needed jobs succeeded or failed
-      uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
-      with:
-        jobs: ${{ toJSON(needs) }}
-        allowed-skips: build-package,test
+    uses: reservoir-data/actions/.github/workflows/test-python.yml@v0.0.1a1
+    permissions:
+      contents: read
+      pull-requests: read
+    with:
+      runtime-paths: |
+        tap_fedidb/**
+        tests/**
+        pyproject.toml
+        uv.lock
+        .github/workflows/**
