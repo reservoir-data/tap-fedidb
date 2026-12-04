@@ -9,7 +9,7 @@
             "type": "debugpy",
             "request": "launch",
             "cwd": "${workspaceFolder}",
-            "program": "tap_fedidb",
+            "program": "src/tap_fedidb",
             "justMyCode": false,
             "args": [
                 "--config",
