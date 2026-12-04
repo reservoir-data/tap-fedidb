@@ -109,7 +109,7 @@ requires = [ "tox>=4.55", "tox-uv>=1.35" ]
 env_list = [
   "dependencies",
   "typing",
-  { prefix = "3.", start = 12 },
+  { prefix = "3.", start = 13 },
 ]
 [tool.tox.env.dependencies]
 description = "check for unused, missing and transitive dependencies"
