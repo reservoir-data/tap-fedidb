@@ -18,7 +18,7 @@ repos:
       - id: trailing-whitespace
 
   - repo: https://github.com/tox-dev/pyproject-fmt
-    rev: v2.31.2
+    rev: v2.31.4
     hooks:
       - id: pyproject-fmt
 
@@ -30,7 +30,7 @@ repos:
       - id: ruff-format
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.39.0
+    rev: 0.40.0
     hooks:
     - id: check-meltano
     - id: check-github-workflows
@@ -40,7 +40,7 @@ repos:
       - pyjson5==2.0.1
 
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.10
+    rev: 0.13.13
     hooks:
     - id: uv-lock
     - id: uv-sync
@@ -51,6 +51,6 @@ repos:
     - id: mdformat
 
   - repo: https://github.com/crate-ci/typos
-    rev: v1.52.2
+    rev: v1.53.0
     hooks:
     - id: typos
